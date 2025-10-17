@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Nutritionists - EL GYMNASIO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'gym-primary': '#ff6b35',
+            'gym-secondary': '#1a1a1a',
+            'gym-dark': '#0f0f0f',
+            'gym-light': '#f8f9fa'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Minimal custom styles kept for aesthetics */
+    .dashboard-bg {
+      background: linear-gradient(135deg, rgba(15,15,15,0.95), rgba(26,26,26,0.95)),
+                  url('https://images.unsplash.com/photo-1510626176961-4b37d0c4c6d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80');
+      background-size: cover; background-position: center;
+    }
+    .table-container::-webkit-scrollbar{width:8px;height:8px;}
+    .table-container::-webkit-scrollbar-thumb{background:#ff6b35;border-radius:10px;}
+  </style>
+</head>
+<body class="bg-gym-dark text-white min-h-screen">
+
+  <!-- Notification Toast -->
+  <!-- Notification (static placeholder) -->
+  <div id="notification" class="hidden fixed top-20 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg z-50">
+    <div class="flex items-center"><i class='bx bx-check-circle mr-2'></i><span id="notificationText">Action completed successfully!</span></div>
+  </div>
+
+  <!-- Header -->
+  <header class="w-full bg-gym-dark/95 z-40 border-b border-gym-primary/20">
+    <div class="container mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div class="logo text-center sm:text-left">
+        <h1 class="text-2xl sm:text-3xl font-bold text-gym-primary">EL GYMNASIO</h1>
+        <span class="text-xs sm:text-sm text-gray-400">Nutritionist Management</span>
+      </div>
+      <div class="flex items-center space-x-2 sm:space-x-4">
+        <a href="admin-dashboard.html" class="bg-gym-secondary hover:bg-gym-primary/20 px-3 py-2 sm:px-4 rounded-lg border border-gym-primary/20 flex items-center text-sm sm:text-base">
+          <i class='bx bx-arrow-back mr-2'></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="bg-red-600 hover:bg-red-700 px-3 py-2 sm:px-4 rounded-lg flex items-center text-sm sm:text-base">
+          <i class='bx bx-log-out mr-2'></i>Logout
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="dashboard-bg pt-20 sm:pt-24 min-h-screen">
+    <div class="container mx-auto px-4 sm:px-6 py-8">
+      <!-- Title & Stats -->
+      <div class="text-center mb-12">
+        <h2 class="text-4xl font-bold mb-3">Manage <span class="text-gym-primary">Nutritionists</span></h2>
+        <p class="text-lg text-gray-300 mb-8">Add, update, and manage nutritionist profiles</p>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="bg-gym-secondary/80 p-6 rounded-xl border border-gym-primary/20">
+            <i class='bx bx-user text-3xl text-gym-primary mb-2'></i>
+            <div class="text-2xl font-bold" id="totalNutritionists">0</div><p class="text-gray-400 text-sm">Total Nutritionists</p>
+          </div>
+          <div class="bg-gym-secondary/80 p-6 rounded-xl border border-gym-primary/20">
+            <i class='bx bx-certification text-3xl text-gym-primary mb-2'></i>
+            <div class="text-2xl font-bold" id="certifiedNutritionists">0</div><p class="text-gray-400 text-sm">Certified</p>
+          </div>
+          <div class="bg-gym-secondary/80 p-6 rounded-xl border border-gym-primary/20">
+            <i class='bx bx-run text-3xl text-gym-primary mb-2'></i>
+            <div class="text-2xl font-bold" id="activeNutritionists">0</div><p class="text-gray-400 text-sm">Active Today</p>
+          </div>
+          <div class="bg-gym-secondary/80 p-6 rounded-xl border border-gym-primary/20">
+            <i class='bx bx-star text-3xl text-gym-primary mb-2'></i>
+            <div class="text-2xl font-bold">4.9</div><p class="text-gray-400 text-sm">Avg Rating</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <div class="flex gap-3 w-full sm:w-auto">
+          <a href="#add-nutritionist" class="bg-gym-primary hover:bg-gym-primary/80 px-6 py-3 rounded-lg font-semibold flex items-center">
+            <i class='bx bx-plus-circle mr-2'></i>Add New Nutritionist
+          </a>
+          <a href="#" class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-semibold flex items-center">
+            <i class='bx bx-download mr-2'></i>Export Data
+          </a>
+        </div>
+        <div class="relative w-full sm:w-64 lg:w-96">
+          <input type="text" id="searchInput" placeholder="Search nutritionists..."
+                 class="w-full p-3 bg-gym-secondary rounded-lg text-white border border-gym-primary/20 focus:border-gym-primary pl-10">
+          <i class='bx bx-search absolute left-3 top-3.5 text-gray-400'></i>
+        </div>
+      </div>
+
+      <!-- Nutritionists Table -->
+      <div class="bg-gym-secondary/80 rounded-2xl p-6 border border-gym-primary/20">
+        <div class="table-container overflow-x-auto">
+          <table class="w-full min-w-[640px] md:min-w-[800px]">
+            <thead>
+              <tr class="border-b border-gym-primary/20">
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">ID</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Name</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Age</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Specialization</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Qualification</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Contact</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Email</th>
+                <th class="text-left py-3 px-4 text-gym-primary font-semibold">Status</th>
+                <th class="text-center py-3 px-4 text-gym-primary font-semibold">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="nutritionistsTableBody"></tbody>
+          </table>
+          <div id="emptyState" class="hidden text-center py-12">
+            <i class='bx bx-user-x text-6xl text-gray-600 mb-4'></i>
+            <p class="text-gray-400 text-lg">No nutritionists found</p>
+            <a href="#add-nutritionist" class="mt-4 inline-block bg-gym-primary px-6 py-2 rounded-lg font-semibold">Add First Nutritionist</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Nutritionist Form removed as requested -->
+
+  <!-- View Modal, Delete Modal (same as trainers, just IDs updated) -->
+
+  <!-- Removed inline JavaScript to keep file JS-free and mobile-friendly -->
+
+</body>
+</html>

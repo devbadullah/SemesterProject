@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL GYMNASIO - Member Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gym-primary': '#ff6b35',
+                        'gym-secondary': '#1a1a1a',
+                        'gym-dark': '#0f0f0f',
+                        'gym-light': '#f8f9fa'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out',
+                        'fade-in-left': 'fadeInLeft 1s ease-out',
+                        'fade-in-right': 'fadeInRight 1s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'bounce-slow': 'bounceSlow 3s infinite',
+                        'float': 'float 3s ease-in-out infinite'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 107, 53, 0.8); }
+        }
+
+        @keyframes bounceSlow {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .dashboard-bg {
+            background: linear-gradient(135deg, rgba(15, 15, 15, 0.95), rgba(26, 26, 26, 0.95)), 
+                        url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+
+        .stats-card {
+            transition: all 0.3s ease;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .attendance-progress {
+            background: linear-gradient(90deg, #10b981, #34d399);
+        }
+
+        .modal {
+            backdrop-filter: blur(10px);
+            background: rgba(15, 15, 15, 0.9);
+        }
+
+        .notification {
+            transition: all 0.3s ease-in-out;
+            transform: translateY(-100px);
+            opacity: 0;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .btn-gradient {
+            background: linear-gradient(45deg, #ff6b35, #ff8a65);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            background: linear-gradient(45deg, #ff8a65, #ff6b35);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+
+        /* Animation delay classes */
+        .delay-0 { animation-delay: 0s; }
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="bg-gym-dark text-white min-h-screen">
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-20 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg notification z-50">
+        <div class="flex items-center">
+            <i class='bx bx-check-circle mr-2'></i>
+            <span id="notificationText">Action completed successfully!</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full bg-gym-dark/95 backdrop-blur-sm z-50 border-b border-gym-primary/20">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="logo  animate-fade-in-left">
+                     <h1 class="text-3xl font-bold text-gym-primary">EL GYMNASIO</h1>
+                    <span class="ml-2 text-sm text-gray-400">Member Dashboard</span>
+                </div>
+                <div class="flex items-center space-x-6 animate-fade-in-right">
+                    <nav class="hidden lg:flex space-x-6">
+                        <a href="#overview" class="text-white hover:text-gym-primary transition-colors duration-300 font-medium">Overview</a>
+                        <a href="#attendance" class="text-white hover:text-gym-primary transition-colors duration-300 font-medium">Attendance</a>
+                    </nav>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gym-primary rounded-full flex items-center justify-center">
+                                <i class='bx bx-user text-white text-xl'></i>
+                            </div>
+                            <div class="hidden sm:block">
+                                <p class="font-semibold" id="userName">John Doe</p>
+                                <p class="text-sm text-gray-400" id="userPlan">Premium Member</p>
+                            </div>
+                        </div>
+                        <button onclick="logout()" aria-label="Logout" class="text-gray-400 hover:text-white transition-colors duration-300">
+                            <i class='bx bx-log-out text-2xl'></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard-bg pt-24 min-h-screen">
+        <div class="container mx-auto px-6 py-8">
+            <!-- Welcome Section -->
+            <div class="text-center mb-12 animate-fade-in-up">
+                <h2 class="text-4xl md:text-6xl font-bold mb-4">
+                    Welcome Back, <span class="text-gym-primary text-glow">John!</span>
+                </h2>
+                <p class="text-lg text-gray-300 mb-8">Track your fitness journey and stay connected with your trainers</p>
+            </div>
+
+            <!-- Overview Stats -->
+            <section id="overview" class="mb-16">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+                    <div class="stats-card bg-gym-secondary/80 rounded-xl p-6 text-center border border-gym-primary/20 float animate-fade-in-up delay-0">
+                        <i class='bx bx-calendar-check text-3xl text-gym-primary mb-3'></i>
+                        <div class="text-2xl font-bold text-white mb-2" id="attendanceCount">18</div>
+                        <p class="text-gray-400">Days This Month</p>
+                        <div class="mt-3 text-sm text-green-400">↑ 12% vs last month</div>
+                    </div>
+                    <div class="stats-card bg-gym-secondary/80 rounded-xl p-6 text-center border border-gym-primary/20 float animate-fade-in-up delay-100">
+                        <i class='bx bx-dumbbell text-3xl text-green-400 mb-3'></i>
+                        <div class="text-2xl font-bold text-white mb-2">12</div>
+                        <p class="text-gray-400">Training Sessions</p>
+                        <div class="mt-3 text-sm text-green-400">↑ 8% vs last month</div>
+                    </div>
+                    <div class="stats-card bg-gym-secondary/80 rounded-xl p-6 text-center border border-gym-primary/20 float animate-fade-in-up delay-200">
+                        <i class='bx bx-food-menu text-3xl text-blue-400 mb-3'></i>
+                        <div class="text-2xl font-bold text-white mb-2">5</div>
+                        <p class="text-gray-400">Nutrition Sessions</p>
+                        <div class="mt-3 text-sm text-blue-400">New this month</div>
+                    </div>
+                    <div class="stats-card bg-gym-secondary/80 rounded-xl p-6 text-center border border-gym-primary/20 float animate-fade-in-up delay-300">
+                        <i class='bx bx-trophy text-3xl text-yellow-400 mb-3'></i>
+                        <div class="text-2xl font-bold text-white mb-2">95%</div>
+                        <p class="text-gray-400">Goal Achievement</p>
+                        <div class="mt-3 text-sm text-yellow-400">Excellent!</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Attendance Section -->
+            <section id="attendance" class="mb-16">
+                <div class="bg-gym-secondary/80 rounded-2xl p-8 border border-gym-primary/20 animate-fade-in-up">
+                    <h3 class="text-2xl font-bold mb-6 text-gym-primary">Your Attendance Summary</h3>
+                    <div class="mb-8">
+                        <div class="flex justify-between text-sm text-gray-400 mb-2">
+                            <span>18 out of 25 days this month</span>
+                            <span>72% Complete</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-4">
+                            <div class="attendance-progress h-4 rounded-full" style="width: 72%"></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-gym-dark rounded-xl p-6 text-center">
+                            <div class="text-2xl font-bold text-green-400 mb-2">18</div>
+                            <p class="text-gray-400">Days Present</p>
+                        </div>
+                        <div class="bg-gym-dark rounded-xl p-6 text-center">
+                            <div class="text-2xl font-bold text-red-400 mb-2">7</div>
+                            <p class="text-gray-400">Days Missed</p>
+                        </div>
+                        <div class="bg-gym-dark rounded-xl p-6 text-center">
+                            <div class="text-2xl font-bold text-yellow-400 mb-2">72%</div>
+                            <p class="text-gray-400">Attendance Rate</p>
+                        </div>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="text-lg font-semibold mb-4 text-gray-300">Recent Activity</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between bg-gym-dark p-3 rounded-lg">
+                                <span class="text-gray-300">December 27, 2024</span>
+                                <span class="bg-green-600 text-white px-3 py-1 rounded-full text-sm">Present</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-gym-dark p-3 rounded-lg">
+                                <span class="text-gray-300">December 26, 2024</span>
+                                <span class="bg-green-600 text-white px-3 py-1 rounded-full text-sm">Present</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-gym-dark p-3 rounded-lg">
+                                <span class="text-gray-300">December 25, 2024</span>
+                                <span class="bg-red-600 text-white px-3 py-1 rounded-full text-sm">Absent</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-gym-dark p-3 rounded-lg">
+                                <span class="text-gray-300">December 24, 2024</span>
+                                <span class="bg-green-600 text-white px-3 py-1 rounded-full text-sm">Present</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Notification handler
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000); // Hide after 3 seconds
+        }
+
+        // Logout function (placeholder)
+        function logout() {
+            alert('Logging out...');
+            // In a real app, clear session and redirect: window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL GYMNASIO - Mark Attendance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'gym-primary': '#ff6b35',
+                        'gym-secondary': '#1a1a1a',
+                        'gym-dark': '#0f0f0f',
+                        'gym-light': '#f8f9fa'
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 1s ease-out',
+                        'fade-in-left': 'fadeInLeft 1s ease-out',
+                        'fade-in-right': 'fadeInRight 1s ease-out',
+                        'pulse-glow': 'pulseGlow 2s infinite',
+                        'slide-in': 'slideIn 0.5s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 107, 53, 0.8); }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .dashboard-bg {
+            background: linear-gradient(135deg, rgba(15, 15, 15, 0.95), rgba(26, 26, 26, 0.95)), 
+                        url('https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .member-card {
+            transition: all 0.3s ease;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .notification {
+            transition: all 0.3s ease-in-out;
+            transform: translateY(-100px);
+            opacity: 0;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .search-box {
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus-within {
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.3);
+        }
+
+        .status-badge {
+            transition: all 0.3s ease;
+        }
+
+        .status-badge:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gym-dark text-white min-h-screen">
+    <!-- Notification Toast -->
+    <div id="notification" class="fixed top-20 right-4 bg-green-600 text-white px-6 py-3 rounded-lg shadow-lg notification z-50">
+        <div class="flex items-center">
+            <i class='bx bx-check-circle mr-2 text-xl'></i>
+            <span id="notificationText">Attendance marked successfully!</span>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full bg-gym-dark/95 backdrop-blur-sm z-50 border-b border-gym-primary/20">
+        <div class="container mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex justify-between items-center">
+                <div class="logo animate-fade-in-left">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gym-primary">EL GYMNASIO</h1>
+                    <span class="text-xs sm:text-sm text-gray-400">Mark Attendance</span>
+                </div>
+                
+                <div class="flex items-center space-x-2 sm:space-x-4 animate-fade-in-right">
+                    <button onclick="goBack()" class="bg-gym-primary hover:bg-gym-primary/80 px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-semibold transition-all duration-300 flex items-center text-sm sm:text-base">
+                        <i class='bx bx-arrow-back mr-1 sm:mr-2'></i>
+                        <span class="hidden sm:inline">Back to Dashboard</span>
+                        <span class="sm:hidden">Back</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-bg pt-20 sm:pt-24 min-h-screen">
+        <div class="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <!-- Page Title -->
+            <div class="text-center mb-6 sm:mb-10 animate-fade-in-up">
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-3 sm:mb-4">
+                    Mark <span class="text-gym-primary">Attendance</span>
+                </h2>
+                <p class="text-sm sm:text-base lg:text-lg text-gray-300 mb-4 sm:mb-6">
+                    <i class='bx bx-calendar mr-2'></i>
+                    <span id="currentDate"></span>
+                </p>
+            </div>
+
+            <!-- Summary Stats -->
+            <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-6 sm:mb-10 animate-fade-in-up">
+                <div class="bg-gym-secondary/80 p-4 sm:p-6 rounded-xl border border-gym-primary/20">
+                    <i class='bx bx-group text-2xl sm:text-3xl text-gym-primary mb-2'></i>
+                    <div class="text-xl sm:text-2xl font-bold text-white mb-1" id="totalMembers">12</div>
+                    <p class="text-xs sm:text-sm text-gray-400">Total Members</p>
+                </div>
+                
+                <div class="bg-gym-secondary/80 p-4 sm:p-6 rounded-xl border border-green-600/20">
+                    <i class='bx bx-check-circle text-2xl sm:text-3xl text-green-400 mb-2'></i>
+                    <div class="text-xl sm:text-2xl font-bold text-white mb-1" id="presentCount">0</div>
+                    <p class="text-xs sm:text-sm text-gray-400">Present</p>
+                </div>
+                
+                <div class="bg-gym-secondary/80 p-4 sm:p-6 rounded-xl border border-red-600/20">
+                    <i class='bx bx-x-circle text-2xl sm:text-3xl text-red-400 mb-2'></i>
+                    <div class="text-xl sm:text-2xl font-bold text-white mb-1" id="absentCount">0</div>
+                    <p class="text-xs sm:text-sm text-gray-400">Absent</p>
+                </div>
+                
+                <div class="bg-gym-secondary/80 p-4 sm:p-6 rounded-xl border border-yellow-600/20">
+                    <i class='bx bx-time text-2xl sm:text-3xl text-yellow-400 mb-2'></i>
+                    <div class="text-xl sm:text-2xl font-bold text-white mb-1" id="pendingCount">12</div>
+                    <p class="text-xs sm:text-sm text-gray-400">Pending</p>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="bg-gym-secondary/80 rounded-xl p-4 sm:p-6 border border-gym-primary/20 mb-6 sm:mb-8 animate-fade-in-up">
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex-1 relative search-box bg-gym-dark rounded-lg border border-gym-primary/20">
+                        <i class='bx bx-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 text-xl'></i>
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Search by name or member ID..." 
+                            class="w-full bg-transparent pl-12 pr-4 py-3 sm:py-3.5 text-white focus:outline-none text-sm sm:text-base"
+                            onkeyup="filterMembers()"
+                        >
+                    </div>
+                    <button onclick="markAllPresent()" class="bg-green-600 hover:bg-green-700 px-4 sm:px-6 py-3 rounded-lg font-semibold transition-all duration-300 flex items-center justify-center text-sm sm:text-base whitespace-nowrap">
+                        <i class='bx bx-check-double mr-2'></i>
+                        Mark All Present
+                    </button>
+                </div>
+            </div>
+
+            <!-- Members List -->
+            <div class="bg-gym-secondary/80 rounded-xl p-4 sm:p-6 lg:p-8 border border-gym-primary/20 animate-fade-in-up">
+                <h3 class="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 text-gym-primary">Members List</h3>
+                
+                <div id="membersList" class="space-y-3 sm:space-y-4">
+                    <!-- Member cards will be generated here -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 mt-6 sm:mt-8 animate-fade-in-up">
+                <button onclick="submitAttendance()" class="flex-1 bg-gym-primary hover:bg-gym-primary/80 px-6 py-3 sm:py-4 rounded-lg font-bold text-base sm:text-lg transition-all duration-300 hover:scale-105 animate-pulse-glow">
+                    <i class='bx bx-save mr-2'></i>
+                    Submit Attendance
+                </button>
+                <button onclick="resetAttendance()" class="sm:w-auto bg-gray-600 hover:bg-gray-700 px-6 py-3 sm:py-4 rounded-lg font-semibold text-base sm:text-lg transition-all duration-300">
+                    <i class='bx bx-reset mr-2'></i>
+                    Reset
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Sample member data
+        const members = [
+            { id: 'M001', name: 'John Doe', plan: 'Premium', status: 'pending' },
+            { id: 'M002', name: 'Jane Smith', plan: 'Basic', status: 'pending' },
+            { id: 'M003', name: 'Mike Johnson', plan: 'Premium', status: 'pending' },
+            { id: 'M004', name: 'Sarah Williams', plan: 'Standard', status: 'pending' },
+            { id: 'M005', name: 'David Brown', plan: 'Premium', status: 'pending' },
+            { id: 'M006', name: 'Emily Davis', plan: 'Basic', status: 'pending' },
+            { id: 'M007', name: 'Chris Wilson', plan: 'Standard', status: 'pending' },
+            { id: 'M008', name: 'Lisa Anderson', plan: 'Premium', status: 'pending' },
+            { id: 'M009', name: 'Tom Martin', plan: 'Basic', status: 'pending' },
+            { id: 'M010', name: 'Anna Taylor', plan: 'Standard', status: 'pending' },
+            { id: 'M011', name: 'Robert Lee', plan: 'Premium', status: 'pending' },
+            { id: 'M012', name: 'Maria Garcia', plan: 'Basic', status: 'pending' }
+        ];
+
+        // Initialize
+        function init() {
+            displayCurrentDate();
+            renderMembers();
+            updateStats();
+        }
+
+        // Display current date
+        function displayCurrentDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            document.getElementById('currentDate').textContent = today.toLocaleDateString('en-US', options);
+        }
+
+        // Render members
+        function renderMembers() {
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = members.map(member => `
+                <div class="member-card bg-gym-dark p-4 sm:p-5 rounded-lg border border-gym-primary/10" data-member-id="${member.id}">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                        <div class="flex items-center space-x-3 sm:space-x-4 flex-1">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-gym-primary rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class='bx bx-user text-white text-xl sm:text-2xl'></i>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="font-bold text-white text-base sm:text-lg truncate">${member.name}</h4>
+                                <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-400 mt-1">
+                                    <span><i class='bx bx-id-card mr-1'></i>${member.id}</span>
+                                    <span class="hidden sm:inline">•</span>
+                                    <span><i class='bx bx-star mr-1'></i>${member.plan}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-2 sm:gap-3">
+                            <button 
+                                onclick="markAttendance('${member.id}', 'present')" 
+                                class="flex-1 sm:flex-none status-badge bg-green-600 hover:bg-green-700 px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold transition-all duration-300 text-sm sm:text-base flex items-center justify-center"
+                                data-status="present"
+                            >
+                                <i class='bx bx-check mr-1 sm:mr-2'></i>
+                                <span class="hidden sm:inline">Present</span>
+                                <span class="sm:hidden">P</span>
+                            </button>
+                            <button 
+                                onclick="markAttendance('${member.id}', 'absent')" 
+                                class="flex-1 sm:flex-none status-badge bg-red-600 hover:bg-red-700 px-4 sm:px-6 py-2 sm:py-3 rounded-lg font-semibold transition-all duration-300 text-sm sm:text-base flex items-center justify-center"
+                                data-status="absent"
+                            >
+                                <i class='bx bx-x mr-1 sm:mr-2'></i>
+                                <span class="hidden sm:inline">Absent</span>
+                                <span class="sm:hidden">A</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Mark attendance
+        function markAttendance(memberId, status) {
+            const member = members.find(m => m.id === memberId);
+            if (member) {
+                member.status = status;
+                const card = document.querySelector(`[data-member-id="${memberId}"]`);
+                
+                // Update button styles
+                const buttons = card.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-gym-dark');
+                });
+                
+                const activeButton = card.querySelector(`button[data-status="${status}"]`);
+                activeButton.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-gym-dark');
+                
+                updateStats();
+                showNotification(`${member.name} marked as ${status}`);
+            }
+        }
+
+        // Mark all present
+        function markAllPresent() {
+            members.forEach(member => {
+                member.status = 'present';
+            });
+            
+            document.querySelectorAll('.member-card').forEach(card => {
+                const buttons = card.querySelectorAll('button');
+                buttons.forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-gym-dark');
+                });
+                
+                const presentButton = card.querySelector('button[data-status="present"]');
+                presentButton.classList.add('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-gym-dark');
+            });
+            
+            updateStats();
+            showNotification('All members marked as present');
+        }
+
+        // Update statistics
+        function updateStats() {
+            const present = members.filter(m => m.status === 'present').length;
+            const absent = members.filter(m => m.status === 'absent').length;
+            const pending = members.filter(m => m.status === 'pending').length;
+            
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+            document.getElementById('pendingCount').textContent = pending;
+            document.getElementById('totalMembers').textContent = members.length;
+        }
+
+        // Filter members
+        function filterMembers() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const memberCards = document.querySelectorAll('.member-card');
+            
+            memberCards.forEach(card => {
+                const memberId = card.getAttribute('data-member-id');
+                const member = members.find(m => m.id === memberId);
+                const matchesSearch = member.name.toLowerCase().includes(searchTerm) || 
+                                    member.id.toLowerCase().includes(searchTerm);
+                
+                card.style.display = matchesSearch ? 'block' : 'none';
+            });
+        }
+
+        // Submit attendance
+        function submitAttendance() {
+            const pending = members.filter(m => m.status === 'pending').length;
+            
+            if (pending > 0) {
+                if (!confirm(`${pending} member(s) still pending. Do you want to submit anyway?`)) {
+                    return;
+                }
+            }
+            
+            // Here you would send the data to your backend
+            showNotification('Attendance submitted successfully!');
+            
+            // Simulate redirect after submission
+            setTimeout(() => {
+                // window.location.href = 'admin-dashboard.html';
+            }, 2000);
+        }
+
+        // Reset attendance
+        function resetAttendance() {
+            if (confirm('Are you sure you want to reset all attendance records?')) {
+                members.forEach(member => {
+                    member.status = 'pending';
+                });
+                
+                document.querySelectorAll('.member-card button').forEach(btn => {
+                    btn.classList.remove('ring-2', 'ring-white', 'ring-offset-2', 'ring-offset-gym-dark');
+                });
+                
+                updateStats();
+                showNotification('Attendance reset successfully');
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Go back
+        function goBack() {
+            // window.history.back();
+            // Or redirect to specific page:
+            // window.location.href = 'admin-dashboard.html';
+            showNotification('Returning to dashboard...');
+        }
+
+        // Initialize on page load
+        init();
+    </script>
+</body>
+</html>
